@@ -1012,7 +1012,7 @@ async function openShare(){
   $('nativeBtn').hidden = !files;
   $('liBtn').lastChild.textContent = touch ? 'Share to LinkedIn' : 'Post on LinkedIn';
   $('shareTip').textContent = touch
-    ? 'Share to LinkedIn opens a new post with this week’s card in it, and copies your text to paste. Share image sends your own result picture instead.'
+    ? 'Share to LinkedIn opens your phone’s share menu: choose LinkedIn and the app opens a draft with this week’s card. Your text is copied to paste in. Share image sends your own result picture instead.'
     : 'Post on LinkedIn opens the composer with your post and this week’s card filled in.';
   if (!$('shareDlg').open) $('shareDlg').showModal();
   cardBlob = null;
@@ -1035,16 +1035,23 @@ async function shareNative(text){
 function postToLinkedIn(text){
   track('share', { choice:'linkedin', ms:Math.round(elapsed()), wrong_guesses:st.wrong.slice(0, 3) });
   const link = shareLink();
-  const copying = copy(text);   // start the copy inside the tap, before opening LinkedIn
-  // Phones: LinkedIn's app opens a new post with this week's link card (picture + title) already in it.
-  // Computers: LinkedIn's web composer also takes the text, and turns the link in it into the same card.
-  const url = isTouch()
-    ? (link ? 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(link) : 'https://www.linkedin.com/feed/')
-    : 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(text);
-  window.open(url, '_blank', 'noopener');
-  copying.then(ok => toast(isTouch()
-    ? (ok ? 'Your post text is copied. Paste it above the card if you like, then Post.' : 'Tap Post on LinkedIn.')
-    : (ok ? 'Post filled in. It’s copied too, in case LinkedIn opens empty.' : 'Select the text and copy it into LinkedIn.')));
+  const copying = copy(text);   // start the copy inside the tap
+  if (isTouch()){
+    // Phones: the share sheet is the only way into the LinkedIn app. Pick LinkedIn and the app opens a
+    // draft with this week's card (picture + title); the post text is on the clipboard to paste.
+    if (navigator.share && link){
+      const body = text.replace(link, '').replace(/\n{3,}/g, '\n\n').trim();
+      navigator.share({ title:'Friday Feeling', text: body, url: link })
+        .then(() => {}, err => { if (!err || err.name !== 'AbortError') location.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(link); });
+      copying.then(ok => toast(ok ? 'Choose LinkedIn. Your post text is copied to paste in.' : 'Choose LinkedIn to post.'));
+      return;
+    }
+    location.href = link ? 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(link) : 'https://www.linkedin.com/feed/';
+    return;
+  }
+  // Computers: LinkedIn's web composer takes the text, and turns the link in it into the week's card.
+  window.open('https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(text), '_blank', 'noopener');
+  copying.then(ok => toast(ok ? 'Post filled in. It’s copied too, in case LinkedIn opens empty.' : 'Select the text and copy it into LinkedIn.'));
 }
 $('liBtn').onclick = () => postToLinkedIn($('caption').value.trim());
 $('copyBtn').onclick = async () => toast(await copy($('caption').value.trim()) ? 'Post copied' : 'Select the text above to copy it');
