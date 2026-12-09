@@ -352,6 +352,7 @@ textarea{width:100%;min-height:168px;resize:vertical;border:1px solid var(--line
           <p class="m"><bdi id="mWord"></bdi><span id="mRoman"></span> → <strong id="mAnswer"></strong></p>
           <p class="note" id="mNote"></p>
           <button class="hear" id="hearBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>Hear it</button>
+          <a class="hear" id="hearAlt" target="_blank" rel="noopener" hidden style="text-decoration:none;margin-left:6px">Hear it on Google Translate ↗</a>
         </div>
         <button class="btn btn-li" id="shareBtn" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45Z"/></svg>Share my time on LinkedIn</button>
         <div class="next"><span class="micro">Next feeling</span><span id="nextText"></span></div>
@@ -689,7 +690,8 @@ dialog::backdrop{background:rgba(0,45,93,.42)}
 /* ====== SETTINGS: edit these lines ====== */
 const CONFIG = {
   timeZone: 'Australia/Melbourne',
-  // Testing only: shows a Restart button that clears this week's attempt. Set to false before launch.
+  // Testing only: shows a Restart button, and every refresh or Restart deals a random word from the year.
+  // Set to false before launch.
   testRestart: true,
   // Public address of the game once it's hosted, e.g. 'https://www.naati.com.au/friday-feeling'.
   // Leave blank to use whatever address the page is opened from.
@@ -741,8 +743,21 @@ function pickEdition(){
   idx = latest >= 0 ? latest : 0;
   const want = params.get('edition');
   if (want){ const j = bank.findIndex((x,i) => x.date === want || String(i + 1) === want); if (j >= 0 && (released(j) || previewMode || (latest < 0 && j === 0))) idx = j; }
+  // Testing only: every page load (and Restart) deals a fresh random word from the year.
+  if (CONFIG.testRestart && !want){ idx = randomIdx(); e = bank[idx]; st = freshState(); return; }
   e = bank[idx];
   st = store.get(key()) || { start:null, end:null, wrong:[], clues:0 };
+}
+function randomIdx(){
+  let last = -1; try { last = +sessionStorage.getItem('ff-last-test'); } catch {}
+  let j; do { j = Math.floor(Math.random() * bank.length); } while (bank.length > 1 && j === last);
+  try { sessionStorage.setItem('ff-last-test', j); } catch {}
+  return j;
+}
+function freshState(){
+  const prev = store.get(key()) || {};
+  const s = { start:null, end:null, wrong:[], clues:0, attempt:(prev.attempt || 0) + 1 };
+  store.set(key(), s); return s;
 }
 const key = (x = e) => `ff27:${x.date}:${x.word}`;
 const save = () => store.set(key(), st);
@@ -927,21 +942,46 @@ function getStreak(){
   return n;
 }
 
-/* ---- pronunciation (device voices; hidden if none) ---- */
+/* ---- pronunciation: the phone's own voices, with Google Translate as the fallback ---- */
 const VOICE = { yue:['yue','zh-hk'], 'zh-Hans':['zh-cn','cmn','zh-tw'], fil:['fil','tl'] };
+const SPEAK_TAG = { pt:'pt-BR', ko:'ko-KR', es:'es-ES', ar:'ar-SA', ja:'ja-JP', vi:'vi-VN', fil:'fil-PH', yue:'zh-HK', hi:'hi-IN', el:'el-GR', tr:'tr-TR', th:'th-TH', fa:'fa-IR', pa:'pa-IN', id:'id-ID', it:'it-IT', ta:'ta-IN', 'zh-Hans':'zh-CN', ur:'ur-PK', ne:'ne-NP' };
+const GT_CODE = { fil:'tl', 'zh-Hans':'zh-CN', yue:'yue' };
+const hasSpeech = () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 function findVoice(){
-  if (!('speechSynthesis' in window)) return null;
-  const vs = speechSynthesis.getVoices(), want = VOICE[e.lang] || [e.lang.toLowerCase()];
+  if (!hasSpeech()) return null;
+  const vs = speechSynthesis.getVoices() || [], want = VOICE[e.lang] || [e.lang.toLowerCase()];
   for (const w of want){ const v = vs.find(v => v.lang.toLowerCase().replace('_','-').startsWith(w)); if (v) return v; }
   return null;
 }
-function updateHear(){ $('hearBtn').hidden = !findVoice(); }
-if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', () => st && st.end && updateHear());
+const voicesKnown = () => hasSpeech() && (speechSynthesis.getVoices() || []).length > 0;
+function translateUrl(){ return `https://translate.google.com/?sl=${GT_CODE[e.lang] || e.lang}&tl=en&text=${encodeURIComponent(e.word)}&op=translate`; }
+function hearFallback(msg, inTap){
+  $('hearAlt').href = translateUrl(); $('hearAlt').hidden = false;
+  if (inTap){ toast(msg || 'Opening Google Translate. Tap the speaker icon there to hear it.'); window.open(translateUrl(), '_blank', 'noopener'); }
+  else toast((msg || 'Couldn’t play it here.') + ' Tap “Hear it on Google Translate”.');
+}
+function updateHear(){ $('hearBtn').hidden = false; $('hearAlt').hidden = true; }
+if (hasSpeech()){ try { speechSynthesis.getVoices(); speechSynthesis.addEventListener?.('voiceschanged', () => {}); } catch {} }
+let lastUtterance = null;
 $('hearBtn').onclick = () => {
-  const v = findVoice(); if (!v) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(e.word); u.voice = v; u.lang = v.lang; u.rate = .85;
-  speechSynthesis.speak(u);
+  // No speech engine, or the phone has voices but none for this language: use Google Translate.
+  if (!hasSpeech()) return hearFallback('', true);
+  const v = findVoice();
+  if (!v && voicesKnown()) return hearFallback('This device has no ' + e.language + ' voice. Opening Google Translate instead.', true);
+  try {
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(e.word);
+    u.lang = v ? v.lang : (SPEAK_TAG[e.lang] || e.lang);
+    if (v) u.voice = v;
+    u.rate = .85; u.volume = 1;
+    let started = false;
+    u.onstart = () => { started = true; };
+    u.onerror = () => { if (!started) hearFallback('Couldn’t play it here.'); };
+    lastUtterance = u;            // keeps iOS from dropping the utterance mid-way
+    speechSynthesis.speak(u);
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent)) toast('No sound? Check your phone isn’t on silent.');
+    setTimeout(() => { if (!started && !speechSynthesis.speaking){ speechSynthesis.cancel(); hearFallback('Couldn’t play it here.'); } }, 2500);
+  } catch { hearFallback('', true); }
 };
 
 /* ---- share ---- */
@@ -1125,12 +1165,10 @@ $('helpBtn').onclick = () => $('helpDlg').showModal();
 $('infoBtn').onclick = () => { const open = $('infoTip').hidden; $('infoTip').hidden = !open; $('infoBtn').setAttribute('aria-expanded', String(open)); };
 $('restartBtn').hidden = !CONFIG.testRestart;
 $('restartBtn').onclick = () => {
-  const attempt = (st.attempt || 1) + 1;
-  store.del(key()); st = { start:null, end:null, wrong:[], clues:0, attempt };
-  save();
+  idx = randomIdx(); e = bank[idx]; st = freshState();
   $('options').replaceChildren(); $('result').classList.remove('in');
   if (tick){ clearInterval(tick); tick = null; }
-  render(); window.scrollTo({ top:0 }); toast('Restarted. Tap Reveal to play again.');
+  render(); window.scrollTo({ top:0 }); toast(`New random word: #${num()} ${e.language}. Tap Reveal to play.`);
 };
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('[data-close]')) d.close(); }));
 let toastT;
