@@ -204,6 +204,26 @@ textarea{width:100%;min-height:168px;resize:vertical;border:1px solid var(--line
 .gate-msg{margin:0;min-height:1.4em;font-weight:600;color:#A9452D}
 .gate-msg.ok{color:var(--teal)}
 .pill.open{background:var(--teal);border-color:var(--teal);color:#fff;font-variant-numeric:tabular-nums}
+.you-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px dashed var(--line-2);border-radius:14px;font-size:.95rem;color:var(--muted)}
+.you-row b{color:var(--ink);font-family:var(--display)}
+.you-edit{display:flex;gap:6px;align-items:center;flex:1}
+.you-edit input{flex:1;min-width:0;font:700 1rem var(--display);color:var(--ink);border:1px solid var(--line-2);border-radius:10px;padding:8px 10px;background:#fff}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.you-btn{border:0;background:none;color:var(--teal);font-weight:700;text-decoration:underline;min-height:36px;padding:0 4px}
+.board{border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:#fff}
+.board-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.board-you{color:var(--muted)}
+.board-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.board-list li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;font-variant-numeric:tabular-nums}
+.board-list li:nth-child(odd){background:#F3F8F7}
+.board-list li.you{background:var(--ink);color:#fff}
+.board-list li.you .bn small{color:#C9D6E3}
+.board-list li.gap{background:none;justify-content:center;grid-template-columns:1fr;color:var(--muted);padding:0;text-align:center}
+.board-list .br{font:700 .95rem var(--display);text-align:center}
+.board-list .bn{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board-list .bn small{font-weight:400;color:var(--muted);margin-left:6px;font-size:.8rem}
+.board-list .bt{font:700 1rem var(--display)}
+.board-empty{color:var(--muted);font-size:.92rem;margin:4px 0 0}
 .toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:12px 18px;border-radius:99px;font-weight:600;font-size:.95rem;max-width:min(92vw,460px);text-align:center;transition:opacity .2s,transform .2s;z-index:10;box-shadow:0 10px 30px #002d5d40}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -324,6 +344,7 @@ textarea{width:100%;min-height:168px;resize:vertical;border:1px solid var(--line
   <header class="top">
     <div class="brand"><h1>Friday Feeling</h1><p class="micro">Can you name that feeling?</p><span class="pill open" id="gateChip" hidden style="margin-top:8px;height:28px;font-size:.8rem"></span></div>
     <button class="icon-btn" id="restartBtn" type="button" aria-label="Restart this week (testing)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.5H8"/></svg><span class="lbl">Restart</span></button>
+    <button class="icon-btn" id="boardBtn" type="button" aria-label="Leaderboard" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg><span class="lbl">Leaderboard</span></button>
     <button class="icon-btn" id="archiveBtn" type="button" aria-label="Past weeks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg><span class="lbl">Past weeks</span></button>
     <button class="icon-btn" id="helpBtn" type="button" aria-label="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg><span class="lbl">How to play</span></button>
   </header>
@@ -354,6 +375,7 @@ textarea{width:100%;min-height:168px;resize:vertical;border:1px solid var(--line
         <p class="info-tip" id="infoTip" hidden>One word, four feelings. Reveal this week’s word and pick the feeling it describes. The clock starts the moment the word appears.</p>
         <button class="btn btn-primary" id="startBtn" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>Reveal the word<span class="kbd" aria-hidden="true">START CLOCK</span></button>
         <div class="stats" id="stats"></div>
+        <div class="you-row" id="youRow" hidden><span class="you-show">Playing as <b id="youName"></b></span><form class="you-edit" id="youForm" hidden><label class="sr-only" for="youInput">Your leaderboard name</label><input id="youInput" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name"><button type="button" class="you-btn" id="shuffleBtn" aria-label="Random name">🎲</button><button type="submit" class="you-btn">Save</button></form><button type="button" class="you-btn" id="renameBtn">Edit name</button></div>
       </div>
       <!-- play -->
       <div id="play" style="display:grid;gap:16px" hidden>
@@ -375,6 +397,7 @@ textarea{width:100%;min-height:168px;resize:vertical;border:1px solid var(--line
           <div class="rank-ring" id="rankRing"><span id="rankNum"></span></div>
           <div><p class="micro" id="rankLabel">Percentile</p><p class="rank-text" id="rankText"></p><p class="rank-note" id="rankNote"></p></div>
         </div>
+        <div class="board" id="boardBox" hidden><div class="board-head"><p class="micro">This week’s leaderboard</p><span class="micro board-you" id="boardYou"></span></div><ol class="board-list" id="boardList"></ol></div>
         <div class="meaning">
           <p class="micro">It means</p>
           <p class="m"><bdi id="mWord"></bdi><span id="mRoman"></span> → <strong id="mAnswer"></strong></p>
@@ -415,6 +438,15 @@ textarea{width:100%;min-height:168px;resize:vertical;border:1px solid var(--line
     </ol>
     <p class="tip">A new word from a different language goes live every Friday at midnight, Melbourne time. Missed one? Open Past weeks.</p>
     <button class="btn btn-primary" data-close type="button">Got it</button>
+  </div>
+</dialog>
+
+<dialog id="boardDlg" aria-labelledby="boardTitle">
+  <div class="sheet">
+    <div class="sheet-head"><div><p class="micro" id="boardKicker">Friday Feeling</p><h2 id="boardTitle" style="margin-top:4px">Leaderboard</h2></div><button class="icon-btn" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="tip" id="boardDlgNote"></p>
+    <ol class="board-list" id="boardDlgList"></ol>
+    <p class="tip">Ranked by time, plus 3 seconds for each wrong guess and 2 for each clue. Your best try counts.</p>
   </div>
 </dialog>
 
@@ -656,7 +688,7 @@ dialog::backdrop{background:rgba(0,45,93,.42)}
     <div class="card"><p class="micro">Clues</p><div id="dClues"></div></div>
     <div class="card" style="padding:0;overflow:auto">
       <div style="padding:16px 16px 4px"><p class="micro">Every play this week</p></div>
-      <table class="mini"><thead><tr><th>When</th><th>Player</th><th class="num">Time</th><th>Wrong guesses</th><th class="num">Clues</th><th>Shared</th><th>Device</th></tr></thead><tbody id="dPlays"></tbody></table>
+      <table class="mini"><thead><tr><th>When</th><th>Name</th><th class="num">Time</th><th>Wrong guesses</th><th class="num">Clues</th><th>Shared</th><th>Device</th></tr></thead><tbody id="dPlays"></tbody></table>
     </div>
   </div>
 </dialog>
@@ -729,7 +761,7 @@ const CONFIG = {
   // Public address of the game once it's hosted, e.g. 'https://www.naati.com.au/friday-feeling'.
   // Leave blank to use whatever address the page is opened from.
   shareUrl: 'https://refto.github.io/friday-feeling/',
-  caption: 'Friday Feeling #{n} · {language}\nI worked out what “{word}” means in {time} {pips}{clues}\nThat’s faster than {pct}% of players 🏆\n\nThink you can beat me? A new word drops every Friday 👇\n{link}\n\n#FridayFeeling #NAATI #Languages #Translation #Interpreting',
+  caption: 'Friday Feeling #{n} · {language}\nI worked out what “{word}” means in {time} {pips}{clues}\nThat’s faster than {pct}% of players 🏆{rank}\n\nThink you can beat me? A new word drops every Friday 👇\n{link}\n\n#FridayFeeling #NAATI #Languages #Translation #Interpreting',
   cardSite: 'naati.com.au',
   // Back end (Supabase). Paste your Project URL and anon/publishable key here to record plays
   // and switch the percentile to real data. Leave blank and the game runs on its own, recording nothing.
@@ -826,7 +858,7 @@ function playerId(){
 }
 function track(type, extra = {}){
   if (!backendOn()) return;
-  const row = { edition:e.date, type, player_id:playerId(), attempt:st.attempt || 1, clues:st.clues, is_test:!!CONFIG.testRestart,
+  const row = { edition:e.date, type, player_id:playerId(), player_name:playerName(), attempt:st.attempt || 1, clues:st.clues, is_test:!!CONFIG.testRestart,
     device: matchMedia('(pointer:coarse)').matches ? 'phone' : 'desktop', language:e.language, word:e.word, ...extra };
   try { fetch(sbUrl('/rest/v1/ff_events'), { method:'POST', keepalive:true, headers:{ apikey:CONFIG.supabaseKey, 'Content-Type':'application/json', Prefer:'return=minimal' }, body: JSON.stringify(row) }).catch(() => {}); } catch {}
 }
@@ -871,6 +903,7 @@ function render(){
 }
 function updateTimer(){ $('timer').textContent = fmtTime(elapsed(), !st.end); }
 function renderIntro(){
+  renderYou();
   const pre = !released(idx);
   $('introKicker').textContent = pre ? `Sneak peek · goes live ${nice(e.date, { weekday:'short', day:'numeric', month:'short' })}` : `Friday Feeling #${num()}`;
   const streak = getStreak(), played = bank.filter(x => (store.get(key(x)) || {}).end).length;
@@ -923,6 +956,7 @@ function renderResult(){
   $('rankNote').textContent = rankLine(p);
   requestAnimationFrame(() => $('rankRing').style.setProperty('--p', p));
   updateHear();
+  if (backendOn()) loadBoard();
 }
 function nextLine(){
   const n = bank.find(x => x.date > today);
@@ -947,6 +981,7 @@ function guess(c){
     st.end = Date.now(); save(); render();
     track('solve', { ms:Math.round(elapsed()), wrong_guesses:st.wrong.slice(0, 3), choice:c });
     setTimeout(fetchPct, 600);
+    setTimeout(() => loadBoard(), 1400);
     $('stage').classList.remove('glow'); void $('stage').offsetWidth; $('stage').classList.add('glow');
     $('result').classList.add('in'); $('result').focus({ preventScroll:true });
     if (navigator.vibrate) try { navigator.vibrate(30); } catch {}
@@ -1029,7 +1064,7 @@ function buildCaption(){
   return CONFIG.caption
     .replaceAll('{n}', String(idx + 1)).replaceAll('{language}', e.language).replaceAll('{word}', e.word)
     .replaceAll('{time}', fmtTime(elapsed())).replaceAll('{pips}', pips).replaceAll('{clues}', ' · ' + clueWords())
-    .replaceAll('{pct}', String(pct())).replaceAll('{link}', shareLink()).replace(/\n{3,}/g, '\n\n').trim();
+    .replaceAll('{pct}', String(pct())).replaceAll('{rank}', st.rank ? ` · #${st.rank} on this week’s leaderboard as ${playerName()}` : '').replaceAll('{link}', shareLink()).replace(/\n{3,}/g, '\n\n').trim();
 }
 let cardBlob = null;
 async function openShare(){
@@ -1259,7 +1294,7 @@ $('edReset').onclick = () => { store.del(DRAFT_KEY); location.reload(); };
 
 /* ---- results dashboard (open with #dashboard) ---- */
 function initDashboard(root){
-const SETUP_SQL = "-- Friday Feeling: database setup for Supabase\n-- Paste all of this into Supabase > SQL Editor > New query, then press Run. Safe to run again.\n\n-- 1. Every action players take in the game (reveal, wrong guess, clue, solve, share, directory click)\ncreate table if not exists public.ff_events (\n  id            bigint generated always as identity primary key,\n  created_at    timestamptz not null default now(),\n  edition       date not null check (edition between '2026-01-01' and '2028-12-31'),\n  type          text not null check (type in ('reveal','wrong','clue','solve','share','cta')),\n  player_id     uuid not null,\n  attempt       int  not null default 1 check (attempt between 1 and 1000),\n  ms            int  check (ms between 0 and 604800000),\n  wrong_guesses text[] not null default '{}' check (cardinality(wrong_guesses) \u003c= 3),\n  choice        text check (char_length(choice) \u003c= 80),\n  clues         smallint not null default 0 check (clues between 0 and 2),\n  is_test       boolean not null default false,\n  device        text check (device in ('phone','desktop')),\n  language      text check (char_length(language) \u003c= 40),\n  word          text check (char_length(word) \u003c= 80)\n);\ncreate index if not exists ff_events_edition_type on public.ff_events (edition, type);\n\n-- 2. Who may open the dashboard (add your work email below)\ncreate table if not exists public.ff_admins (email text primary key);\n\nalter table public.ff_events enable row level security;\nalter table public.ff_admins enable row level security;\n\n-- Players can only ADD events. They can never read, change or delete anything.\ndrop policy if exists \"players add events\" on public.ff_events;\ncreate policy \"players add events\" on public.ff_events\n  for insert to anon, authenticated with check (true);\n\n-- Only signed-in admins can read events.\ndrop policy if exists \"admins read events\" on public.ff_events;\ncreate policy \"admins read events\" on public.ff_events\n  for select to authenticated\n  using (exists (select 1 from public.ff_admins a where lower(a.email) = lower(auth.jwt() ->> 'email')));\n\ndrop policy if exists \"admins see themselves\" on public.ff_admins;\ncreate policy \"admins see themselves\" on public.ff_admins\n  for select to authenticated\n  using (lower(email) = lower(auth.jwt() ->> 'email'));\n\n-- 3. Real percentile for a finished game. Returns null until 20 real (non-test) solves exist for that week,\n--    so the game keeps using its estimate until there's enough data.\n--    Score = seconds + 3 per wrong guess + 2 per clue (same as the game's settings).\ncreate or replace function public.ff_percentile(p_edition date, p_score numeric)\nreturns numeric\nlanguage sql\nstable\nsecurity definer\nset search_path = public\nas $$\n  with s as (\n    select distinct on (player_id, attempt)\n           ms / 1000.0 + cardinality(wrong_guesses) * 3 + clues * 2 as score\n    from public.ff_events\n    where edition = p_edition and type = 'solve' and not is_test and ms is not null\n    order by player_id, attempt, created_at\n  )\n  select case when count(*) \u003c 20 then null\n              else round(100.0 * count(*) filter (where score > p_score) / count(*), 1) end\n  from s;\n$$;\nrevoke all on function public.ff_percentile(date, numeric) from public;\ngrant execute on function public.ff_percentile(date, numeric) to anon, authenticated;\n\n-- 4. Add yourself as an admin (change the email, then run this line too)\ninsert into public.ff_admins (email) values ('your.name@naati.com.au') on conflict do nothing;\n\n-- 5. Testing gate: the game opens for everyone for 15 minutes after the right password is entered.\n--    The password is stored only as a hash in the database, never in the web page.\ncreate extension if not exists pgcrypto with schema extensions;\ncreate table if not exists public.ff_gate (\n  id         int primary key default 1 check (id = 1),\n  live_until timestamptz,\n  pass_hash  text not null\n);\nalter table public.ff_gate enable row level security;   -- no direct access for anyone\n\ncreate or replace function public.ff_live_until()\nreturns timestamptz language sql stable security definer set search_path = public\nas $$ select live_until from public.ff_gate where id = 1 $$;\n\ncreate or replace function public.ff_unlock(p_password text)\nreturns timestamptz language plpgsql security definer set search_path = public, extensions\nas $$\ndeclare h text; u timestamptz;\nbegin\n  select pass_hash into h from public.ff_gate where id = 1;\n  if h is null or extensions.crypt(coalesce(p_password, ''), h) \u003c> h then\n    perform pg_sleep(1);            -- slows down guessing\n    return null;\n  end if;\n  update public.ff_gate set live_until = now() + interval '15 minutes' where id = 1 returning live_until into u;\n  return u;\nend $$;\n\nrevoke all on function public.ff_live_until() from public;\nrevoke all on function public.ff_unlock(text) from public;\ngrant execute on function public.ff_live_until() to anon, authenticated;\ngrant execute on function public.ff_unlock(text) to anon, authenticated;\n\n-- Set (or change) the testing password. Change the word in quotes, then run this line.\ninsert into public.ff_gate (id, pass_hash) values (1, extensions.crypt('TEST_PASSWORD', extensions.gen_salt('bf')))\non conflict (id) do update set pass_hash = excluded.pass_hash;\n\n-- 6. Table permissions for the website (needed when new tables aren't exposed to the API automatically)\ngrant usage on schema public to anon, authenticated;\ngrant insert on public.ff_events to anon, authenticated;\ngrant select on public.ff_events, public.ff_admins to authenticated;\n";
+const SETUP_SQL = "-- Friday Feeling: database setup for Supabase\n-- Paste all of this into Supabase > SQL Editor > New query, then press Run. Safe to run again.\n\n-- 1. Every action players take in the game (reveal, wrong guess, clue, solve, share, directory click)\ncreate table if not exists public.ff_events (\n  id            bigint generated always as identity primary key,\n  created_at    timestamptz not null default now(),\n  edition       date not null check (edition between '2026-01-01' and '2028-12-31'),\n  type          text not null check (type in ('reveal','wrong','clue','solve','share','cta')),\n  player_id     uuid not null,\n  attempt       int  not null default 1 check (attempt between 1 and 1000),\n  ms            int  check (ms between 0 and 604800000),\n  wrong_guesses text[] not null default '{}' check (cardinality(wrong_guesses) \u003c= 3),\n  choice        text check (char_length(choice) \u003c= 80),\n  clues         smallint not null default 0 check (clues between 0 and 2),\n  is_test       boolean not null default false,\n  device        text check (device in ('phone','desktop')),\n  language      text check (char_length(language) \u003c= 40),\n  word          text check (char_length(word) \u003c= 80)\n);\ncreate index if not exists ff_events_edition_type on public.ff_events (edition, type);\n\n-- 2. Who may open the dashboard (add your work email below)\ncreate table if not exists public.ff_admins (email text primary key);\n\nalter table public.ff_events enable row level security;\nalter table public.ff_admins enable row level security;\n\n-- Players can only ADD events. They can never read, change or delete anything.\ndrop policy if exists \"players add events\" on public.ff_events;\ncreate policy \"players add events\" on public.ff_events\n  for insert to anon, authenticated with check (true);\n\n-- Only signed-in admins can read events.\ndrop policy if exists \"admins read events\" on public.ff_events;\ncreate policy \"admins read events\" on public.ff_events\n  for select to authenticated\n  using (exists (select 1 from public.ff_admins a where lower(a.email) = lower(auth.jwt() ->> 'email')));\n\ndrop policy if exists \"admins see themselves\" on public.ff_admins;\ncreate policy \"admins see themselves\" on public.ff_admins\n  for select to authenticated\n  using (lower(email) = lower(auth.jwt() ->> 'email'));\n\n-- 3. Real percentile for a finished game. Returns null until 20 real (non-test) solves exist for that week,\n--    so the game keeps using its estimate until there's enough data.\n--    Score = seconds + 3 per wrong guess + 2 per clue (same as the game's settings).\ncreate or replace function public.ff_percentile(p_edition date, p_score numeric)\nreturns numeric\nlanguage sql\nstable\nsecurity definer\nset search_path = public\nas $$\n  with s as (\n    select distinct on (player_id, attempt)\n           ms / 1000.0 + cardinality(wrong_guesses) * 3 + clues * 2 as score\n    from public.ff_events\n    where edition = p_edition and type = 'solve' and not is_test and ms is not null\n    order by player_id, attempt, created_at\n  )\n  select case when count(*) \u003c 20 then null\n              else round(100.0 * count(*) filter (where score > p_score) / count(*), 1) end\n  from s;\n$$;\nrevoke all on function public.ff_percentile(date, numeric) from public;\ngrant execute on function public.ff_percentile(date, numeric) to anon, authenticated;\n\n-- 4. Add yourself as an admin (change the email, then run this line too)\ninsert into public.ff_admins (email) values ('your.name@naati.com.au') on conflict do nothing;\n\n-- 5. Testing gate: the game opens for everyone for 15 minutes after the right password is entered.\n--    The password is stored only as a hash in the database, never in the web page.\ncreate extension if not exists pgcrypto with schema extensions;\ncreate table if not exists public.ff_gate (\n  id         int primary key default 1 check (id = 1),\n  live_until timestamptz,\n  pass_hash  text not null\n);\nalter table public.ff_gate enable row level security;   -- no direct access for anyone\n\ncreate or replace function public.ff_live_until()\nreturns timestamptz language sql stable security definer set search_path = public\nas $$ select live_until from public.ff_gate where id = 1 $$;\n\ncreate or replace function public.ff_unlock(p_password text)\nreturns timestamptz language plpgsql security definer set search_path = public, extensions\nas $$\ndeclare h text; u timestamptz;\nbegin\n  select pass_hash into h from public.ff_gate where id = 1;\n  if h is null or extensions.crypt(coalesce(p_password, ''), h) \u003c> h then\n    perform pg_sleep(1);            -- slows down guessing\n    return null;\n  end if;\n  update public.ff_gate set live_until = now() + interval '15 minutes' where id = 1 returning live_until into u;\n  return u;\nend $$;\n\nrevoke all on function public.ff_live_until() from public;\nrevoke all on function public.ff_unlock(text) from public;\ngrant execute on function public.ff_live_until() to anon, authenticated;\ngrant execute on function public.ff_unlock(text) to anon, authenticated;\n\n-- Set (or change) the testing password. Change the word in quotes, then run this line.\ninsert into public.ff_gate (id, pass_hash) values (1, extensions.crypt('TEST_PASSWORD', extensions.gen_salt('bf')))\non conflict (id) do update set pass_hash = excluded.pass_hash;\n\n-- 6. Table permissions for the website (needed when new tables aren't exposed to the API automatically)\ngrant usage on schema public to anon, authenticated;\ngrant insert on public.ff_events to anon, authenticated;\ngrant select on public.ff_events, public.ff_admins to authenticated;\n\n-- 7. Player names and the weekly leaderboard\n--    Names are made by the game from a fixed list of friendly words (max 10 characters),\n--    and the database refuses anything else, so nobody can put a rude name on the board.\nalter table public.ff_events add column if not exists player_name text;\nalter table public.ff_events drop constraint if exists ff_events_player_name_check;\nalter table public.ff_events add constraint ff_events_player_name_check\n  check (player_name is null or (char_length(player_name) \u003c= 10 and player_name ~ '^(Calm|Bold|Brave|Bright|Cosy|Eager|Giddy|Glad|Happy|Jolly|Keen|Kind|Lucky|Merry|Plucky|Proud|Quick|Sunny|Swift|Witty|Zesty|Chill|Dreamy|Lively|Mellow|Peppy|Snug|Warm|Zippy|Cheery)(Koala|Wombat|Emu|Quokka|Possum|Dingo|Numbat|Echidna|Kiwi|Otter|Panda|Gecko|Ibis|Galah|Magpie|Wallaby|Bilby|Penguin|Dolphin|Turtle|Owl|Fox|Lynx|Yak|Crane|Heron|Seal|Puffin|Platypus|Lorikeet)[0-9]{0,2}$'));\n\ncreate or replace function public.ff_leaderboard(p_edition date, p_player uuid default null, p_include_test boolean default false, p_limit int default 10)\nreturns table(rank bigint, name text, ms int, wrong int, clues int, is_you boolean)\nlanguage sql stable security definer set search_path = public\nas $$\n  with best as (\n    select distinct on (player_id) player_id, player_name, ms,\n           cardinality(wrong_guesses) as wrong, clues::int as clues, created_at,\n           ms / 1000.0 + cardinality(wrong_guesses) * 3 + clues * 2 as score\n    from public.ff_events\n    where edition = p_edition and type = 'solve' and ms is not null and player_name is not null\n      and (p_include_test or not is_test)\n    order by player_id, score, created_at\n  ), ranked as (\n    select row_number() over (order by score, created_at) as rank, * from best\n  )\n  select rank, player_name, ms, wrong, clues, coalesce(player_id = p_player, false)\n  from ranked\n  where rank \u003c= least(greatest(coalesce(p_limit, 10), 1), 50) or player_id = p_player\n  order by rank;\n$$;\nrevoke all on function public.ff_leaderboard(date, uuid, boolean, int) from public;\ngrant execute on function public.ff_leaderboard(date, uuid, boolean, int) to anon, authenticated;\n\n-- 8. Players can choose their own name: 2\u201310 letters or numbers, with a rude-word filter\nalter table public.ff_events drop constraint if exists ff_events_player_name_check;\nalter table public.ff_events add constraint ff_events_player_name_check\n  check (player_name is null or (player_name ~ '^[A-Za-z0-9]{2,10}$'\n    and lower(translate(player_name,'013457','oieast')) !~ 'fuck|shit|cunt|bitch|dick|cock|pussy|slut|whore|fag|nigg|rape|nazi|porn|sex|twat|wank|bastard|asshole|arse|penis|vagina|boob|tits|hitler|retard|kkk|cum|jizz|piss|crap|bollock|prick|douche|spunk|nude|horny|hentai|isis|jihad|kill|suicide|drug|weed|cocaine'\n    and lower(player_name) !~ 'fuck|shit|cunt|bitch|dick|cock|pussy|slut|whore|fag|nigg|rape|nazi|porn|sex|twat|wank|bastard|asshole|arse|penis|vagina|boob|tits|hitler|retard|kkk|cum|jizz|piss|crap|bollock|prick|douche|spunk|nude|horny|hentai|isis|jihad|kill|suicide|drug|weed|cocaine'));\n";
 root.querySelectorAll('img').forEach(i => i.src = document.getElementById('logo').src);
 const $ = id => root.getElementById(id);
 let events = [], session = null, selected = null;
@@ -1374,7 +1409,7 @@ function openDetail(i){
   const cl = [['No clues', 0], ['1 clue', 1], ['2 clues', 2]].map(([l, n]) => [l, s.solves.filter(x => x.clues === n).length, n === 0]);
   $('dClues').innerHTML = hbars(cl, Math.max(...cl.map(c => c[1]), 0));
   const plays = [...s.solves].sort((a, b) => b.id - a.id);
-  $('dPlays').innerHTML = plays.length ? plays.map(x => `<tr><td>${new Date(x.created_at).toLocaleString('en-AU', { day:'numeric', month:'short', hour:'numeric', minute:'2-digit' })}</td><td title="${esc(x.player_id)}">${esc(x.player_id.slice(0, 6))}${x.attempt > 1 ? ' · try ' + x.attempt : ''}${x.is_test ? ' <span class="pill">test</span>' : ''}</td><td class="num">${fmt(x.ms)}</td><td>${(x.wrong_guesses || []).map(esc).join(', ') || '—'}</td><td class="num">${x.clues}</td><td>${s.shared.has(x.player_id + ':' + x.attempt) ? 'Yes' : ''}</td><td>${esc(x.device || '')}</td></tr>`).join('') : '<tr><td colspan="7" class="empty" style="padding:14px">No plays yet.</td></tr>';
+  $('dPlays').innerHTML = plays.length ? plays.map(x => `<tr><td>${new Date(x.created_at).toLocaleString('en-AU', { day:'numeric', month:'short', hour:'numeric', minute:'2-digit' })}</td><td title="${esc(x.player_id)}">${esc(x.player_name || x.player_id.slice(0, 6))}${x.attempt > 1 ? ' · try ' + x.attempt : ''}${x.is_test ? ' <span class="pill">test</span>' : ''}</td><td class="num">${fmt(x.ms)}</td><td>${(x.wrong_guesses || []).map(esc).join(', ') || '—'}</td><td class="num">${x.clues}</td><td>${s.shared.has(x.player_id + ':' + x.attempt) ? 'Yes' : ''}</td><td>${esc(x.device || '')}</td></tr>`).join('') : '<tr><td colspan="7" class="empty" style="padding:14px">No plays yet.</td></tr>';
   if (!$('detail').open) $('detail').showModal();
   render.skip = true;
   root.querySelectorAll('.bar').forEach(b => b.classList.toggle('sel', +b.dataset.i === i));
@@ -1451,6 +1486,89 @@ try { const s = JSON.parse(sessionStorage.getItem('ff-dash')); if (s && s.token)
 }
 
 /* ---- routing ---- */
+/* ---- player names (made from friendly words only, max 10 characters) and leaderboard ---- */
+const NAME_ADJ = ["Calm", "Bold", "Brave", "Bright", "Cosy", "Eager", "Giddy", "Glad", "Happy", "Jolly", "Keen", "Kind", "Lucky", "Merry", "Plucky", "Proud", "Quick", "Sunny", "Swift", "Witty", "Zesty", "Chill", "Dreamy", "Lively", "Mellow", "Peppy", "Snug", "Warm", "Zippy", "Cheery"], NAME_ANI = ["Koala", "Wombat", "Emu", "Quokka", "Possum", "Dingo", "Numbat", "Echidna", "Kiwi", "Otter", "Panda", "Gecko", "Ibis", "Galah", "Magpie", "Wallaby", "Bilby", "Penguin", "Dolphin", "Turtle", "Owl", "Fox", "Lynx", "Yak", "Crane", "Heron", "Seal", "Puffin", "Platypus", "Lorikeet"];
+function makeName(){
+  let a, b; do { a = NAME_ADJ[Math.random() * NAME_ADJ.length | 0]; b = NAME_ANI[Math.random() * NAME_ANI.length | 0]; } while ((a + b).length > 10);
+  const n = a + b, room = 10 - n.length;
+  return room >= 2 ? n + (10 + Math.floor(Math.random() * 90)) : room === 1 ? n + (1 + Math.floor(Math.random() * 9)) : n;
+}
+function playerName(){
+  let n = store.get('ff27-name');
+  if (!n || typeof n !== 'string' || n.length > 10 || nameProblem(cleanName(n)) || cleanName(n) !== n){ n = makeName(); store.set('ff27-name', n); setTimeout(() => toast(`Welcome! You’re playing as ${n}`), 900); }
+  return n;
+}
+function renderYou(){
+  $('youRow').hidden = !backendOn(); $('boardBtn').hidden = !backendOn();
+  $('youName').textContent = playerName();
+}
+const NAME_BAD = /fuck|shit|cunt|bitch|dick|cock|pussy|slut|whore|fag|nigg|rape|nazi|porn|sex|twat|wank|bastard|asshole|arse|penis|vagina|boob|tits|hitler|retard|kkk|cum|jizz|piss|crap|bollock|prick|douche|spunk|nude|horny|hentai|isis|jihad|kill|suicide|drug|weed|cocaine/i;
+function cleanName(v){ return String(v || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 10); }
+function nameProblem(n){
+  if (n.length < 2) return 'Use 2 to 10 letters or numbers.';
+  if (NAME_BAD.test(n) || NAME_BAD.test(n.replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s').replace(/7/g,'t'))) return 'Please pick a friendlier name.';
+  return '';
+}
+function editName(on){
+  $('youForm').hidden = !on; $('renameBtn').hidden = on; document.querySelector('.you-show').hidden = on;
+  if (on){ $('youInput').value = playerName(); $('youInput').focus(); $('youInput').select(); }
+}
+$('renameBtn').onclick = () => editName(true);
+$('youInput').oninput = () => { const c = cleanName($('youInput').value); if (c !== $('youInput').value) $('youInput').value = c; };
+$('shuffleBtn').onclick = () => { $('youInput').value = makeName(); $('youInput').focus(); };
+$('youForm').onsubmit = ev => {
+  ev.preventDefault();
+  const n = cleanName($('youInput').value), bad = nameProblem(n);
+  if (bad){ toast(bad); return; }
+  store.set('ff27-name', n); editName(false); renderYou(); toast(`You’re now ${n}`);
+  if (st.end) setTimeout(loadBoard, 300);
+};
+const boardRow = (r, label) => {
+  const li = document.createElement('li'); if (r.is_you) li.className = 'you';
+  li.innerHTML = '<span class="br"></span><span class="bn"></span><span class="bt"></span>';
+  li.querySelector('.br').textContent = r.rank;
+  li.querySelector('.bn').textContent = r.name;
+  const extra = (r.wrong ? ` ${r.wrong}✕` : '') + (r.clues ? ` ${r.clues}💡` : '');
+  if (extra || r.is_you){ const sm = document.createElement('small'); sm.textContent = (r.is_you ? 'you' : '') + extra; li.querySelector('.bn').append(sm); }
+  li.querySelector('.bt').textContent = fmtTime(r.ms);
+  return li;
+};
+async function fetchBoard(limit){
+  if (!backendOn()) return null;
+  try {
+    const r = await fetch(sbUrl('/rest/v1/rpc/ff_leaderboard'), { method:'POST', headers:{ apikey:CONFIG.supabaseKey, 'Content-Type':'application/json' }, cache:'no-store',
+      body: JSON.stringify({ p_edition:e.date, p_player:playerId(), p_include_test:!!CONFIG.testRestart, p_limit:limit }) });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+function fillBoard(list, rows, top){
+  list.replaceChildren();
+  if (!rows || !rows.length){ const p = document.createElement('li'); p.className = 'gap'; p.textContent = 'No times yet. Be the first on the board!'; list.append(p); return; }
+  let last = 0;
+  rows.forEach(r => {
+    if (r.rank > last + 1 && last){ const g = document.createElement('li'); g.className = 'gap'; g.textContent = '⋯'; list.append(g); }
+    list.append(boardRow(r)); last = r.rank;
+  });
+}
+async function loadBoard(){
+  if (!backendOn() || !st.end) return;
+  const rows = await fetchBoard(5);
+  $('boardBox').hidden = !rows;
+  if (!rows) return;
+  fillBoard($('boardList'), rows, 5);
+  const me = rows.find(r => r.is_you);
+  $('boardYou').textContent = me ? `You’re #${me.rank}` : '';
+  if (me && st.rank !== me.rank){ st.rank = me.rank; save(); }
+}
+$('boardBtn').onclick = async () => {
+  $('boardKicker').textContent = `Friday Feeling #${num()} · ${e.language}`;
+  $('boardDlgNote').textContent = 'Loading…'; $('boardDlgList').replaceChildren();
+  $('boardDlg').showModal();
+  const rows = await fetchBoard(20);
+  $('boardDlgNote').textContent = rows ? `Top times for this week’s word. You’re playing as ${playerName()}.` : 'Couldn’t load the leaderboard. Try again in a moment.';
+  if (rows) fillBoard($('boardDlgList'), rows, 20);
+};
+
 /* ---- testing gate: locked until the password opens it for everyone for 15 minutes ---- */
 const gateOn = () => !!(CONFIG.testGate && backendOn());
 let liveUntil = 0, gateTimer = null;
