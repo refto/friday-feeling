@@ -206,6 +206,12 @@ textarea{width:100%;min-height:168px;resize:vertical;border:1px solid var(--line
 .pill.open{background:var(--teal);border-color:var(--teal);color:#fff;font-variant-numeric:tabular-nums}
 .you-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px dashed var(--line-2);border-radius:14px;font-size:.95rem;color:var(--muted)}
 .you-row b{color:var(--ink);font-family:var(--display)}
+.name-sheet{display:grid;gap:12px}
+.name-field{display:flex;gap:8px;align-items:center}
+.name-field input{flex:1;min-width:0;font:700 1.25rem var(--display);color:var(--ink);border:1.5px solid var(--line-2);border-radius:14px;padding:14px 16px;background:#fff}
+.name-field input:focus{outline:3px solid var(--teal);outline-offset:1px}
+.name-go{width:100%}
+.name-skip{justify-self:center;font-weight:400;color:var(--muted)}
 .you-edit{display:flex;gap:6px;align-items:center;flex:1}
 .you-edit input{flex:1;min-width:0;font:700 1rem var(--display);color:var(--ink);border:1px solid var(--line-2);border-radius:10px;padding:8px 10px;background:#fff}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -439,6 +445,17 @@ textarea{width:100%;min-height:168px;resize:vertical;border:1px solid var(--line
     <p class="tip">A new word from a different language goes live every Friday at midnight, Melbourne time. Missed one? Open Past weeks.</p>
     <button class="btn btn-primary" data-close type="button">Got it</button>
   </div>
+</dialog>
+
+<dialog id="nameDlg" aria-labelledby="nameTitle">
+  <form class="sheet name-sheet" id="nameForm">
+    <p class="micro">Friday Feeling · Leaderboard</p>
+    <h2 id="nameTitle" style="margin-top:4px">What should we call you?</h2>
+    <p class="tip">Your name shows on the weekly leaderboard. 2 to 10 letters or numbers.</p>
+    <div class="name-field"><label class="sr-only" for="nameInput">Your name</label><input id="nameInput" autocomplete="nickname" autocapitalize="words" spellcheck="false"><button type="button" class="icon-btn" id="nameDice" aria-label="Random name">🎲</button></div>
+    <button type="submit" class="btn btn-primary name-go">Let’s play</button>
+    <button type="button" class="you-btn name-skip" id="nameSkip">Skip, give me a random name</button>
+  </form>
 </dialog>
 
 <dialog id="boardDlg" aria-labelledby="boardTitle">
@@ -1495,7 +1512,7 @@ function makeName(){
 }
 function playerName(){
   let n = store.get('ff27-name');
-  if (!n || typeof n !== 'string' || n.length > 10 || nameProblem(cleanName(n)) || cleanName(n) !== n){ n = makeName(); store.set('ff27-name', n); setTimeout(() => toast(`Welcome! You’re playing as ${n}`), 900); }
+  if (!n || typeof n !== 'string' || n.length > 10 || nameProblem(cleanName(n)) || cleanName(n) !== n){ n = makeName(); store.set('ff27-name', n); }
   return n;
 }
 function renderYou(){
@@ -1514,13 +1531,32 @@ function editName(on){
   if (on){ $('youInput').value = playerName(); $('youInput').focus(); $('youInput').select(); }
 }
 $('renameBtn').onclick = () => editName(true);
+function askName(){
+  if (!backendOn() || store.get('ff27-name-set') || (st && st.start) || $('app').hidden || $('nameDlg').open || document.querySelector('dialog[open]')) return;
+  if (location.hash === '#editor' || location.hash === '#dashboard') return;
+  const sug = playerName();
+  $('nameInput').value = ''; $('nameInput').placeholder = sug;
+  $('nameDlg').showModal(); setTimeout(() => $('nameInput').focus(), 50);
+}
+$('nameInput').oninput = () => { const c = cleanName($('nameInput').value); if (c !== $('nameInput').value) $('nameInput').value = c; };
+$('nameDice').onclick = () => { $('nameInput').value = makeName(); $('nameInput').focus(); };
+$('nameSkip').onclick = () => { store.set('ff27-name-set', 1); $('nameDlg').close(); toast(`You’re playing as ${playerName()}`); };
+$('nameDlg').addEventListener('cancel', () => store.set('ff27-name-set', 1));
+$('nameForm').onsubmit = ev => {
+  ev.preventDefault();
+  const n = cleanName($('nameInput').value) || $('nameInput').placeholder, bad = nameProblem(n);
+  if (bad){ toast(bad); $('nameInput').focus(); return; }
+  store.set('ff27-name', n); store.set('ff27-name-set', 1); $('nameDlg').close(); renderYou(); toast(`Welcome, ${n}!`);
+};
+setInterval(askName, 1000); setTimeout(askName, 400);
+
 $('youInput').oninput = () => { const c = cleanName($('youInput').value); if (c !== $('youInput').value) $('youInput').value = c; };
 $('shuffleBtn').onclick = () => { $('youInput').value = makeName(); $('youInput').focus(); };
 $('youForm').onsubmit = ev => {
   ev.preventDefault();
   const n = cleanName($('youInput').value), bad = nameProblem(n);
   if (bad){ toast(bad); return; }
-  store.set('ff27-name', n); editName(false); renderYou(); toast(`You’re now ${n}`);
+  store.set('ff27-name', n); store.set('ff27-name-set', 1); editName(false); renderYou(); toast(`You’re now ${n}`);
   if (st.end) setTimeout(loadBoard, 300);
 };
 const boardRow = (r, label) => {
